@@ -284,14 +284,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = [];
     let seed = 42;
 
-    // Exclusion zone so cloud images never overlap the center slogan
-    const sloganCanvasY =
+    // Exclusion zone so cloud images keep the center clear
+    const exclusionCenterY =
       window.innerHeight / 2 - (containerRect ? containerRect.top : 120);
     const exW = isMobile ? 280 : 500;
     const exH = isMobile ? 180 : 300;
     items.push({
       x: centerX - exW / 2,
-      y: sloganCanvasY - exH / 2,
+      y: exclusionCenterY - exH / 2,
       w: exW,
       h: exH,
       _exclusion: true,
@@ -784,7 +784,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (switchTrack) switchTrack.dataset.active = view;
     hideOverlay();
 
-    const sloganEl = document.getElementById("slogan");
     const homeRoot = document.getElementById("home");
 
     if (view === "cloud") {
@@ -793,20 +792,12 @@ document.addEventListener("DOMContentLoaded", () => {
       timelineView.classList.remove("is-active");
       if (!shouldAnimate) {
         gsap.set(cloudView, { opacity: 1 });
-        if (sloganEl) gsap.set(sloganEl, { opacity: 1 });
       } else {
         gsap.fromTo(
           cloudView,
           { opacity: 0 },
           { opacity: 1, duration: 0.3, ease: "power2.out" },
         );
-        if (sloganEl) {
-          gsap.to(sloganEl, {
-            opacity: 1,
-            duration: 0.2,
-            ease: "power2.out",
-          });
-        }
       }
     } else {
       homeRoot?.classList.add("home--timeline-active");
@@ -823,17 +814,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
       }
       if (shouldEnsureTimeline) scrollTimelineToEnd();
-      if (sloganEl) {
-        if (!shouldAnimate) {
-          gsap.set(sloganEl, { opacity: 0 });
-        } else {
-          gsap.to(sloganEl, {
-            opacity: 0,
-            duration: 0.14,
-            ease: "power2.in",
-          });
-        }
-      }
     }
   }
 
@@ -859,8 +839,6 @@ document.addEventListener("DOMContentLoaded", () => {
     initDrag();
   } else {
     if (cloudView) cloudView.style.display = "none";
-    const sloganEl = document.getElementById("slogan");
-    if (sloganEl) gsap.set(sloganEl, { opacity: 0 });
   }
   switchView("timeline", { animate: false });
 

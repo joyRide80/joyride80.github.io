@@ -886,42 +886,6 @@ ol {
   height: 100%;
 }
 
-/* ---------- Component: Slogan (cloud view center — Figma 2110:481) ---------- */
-
-.slogan {
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  z-index: 15;
-  pointer-events: none;
-}
-
-.slogan__paren {
-  font-family: var(--font-display);
-  font-size: 38px;
-  line-height: 42px;
-  color: var(--gray-900);
-  flex-shrink: 0;
-  user-select: none;
-}
-
-.slogan__text {
-  font-family: var(--font-display);
-  font-size: 14px;
-  line-height: 16px;
-  color: var(--gray-900);
-  text-align: center;
-  text-transform: none;
-  /* Shrink-wrap copy so parens sit tight; cap width so each phrase can stay one line */
-  width: max-content;
-  max-width: min(22rem, calc(100vw - 6.5rem));
-  flex-shrink: 1;
-}
-
 .cloud__item {
   display: block;
   position: absolute;
@@ -1862,18 +1826,6 @@ video.project__collage-overlay-video {
 
   .home__nav {
     top: 64px;
-  }
-
-  .slogan__text {
-    font-size: 12px;
-    line-height: 14px;
-    width: max-content;
-    max-width: min(19rem, calc(100vw - 5rem));
-  }
-
-  .slogan__paren {
-    font-size: 28px;
-    line-height: 34px;
   }
 
   .timeline {
