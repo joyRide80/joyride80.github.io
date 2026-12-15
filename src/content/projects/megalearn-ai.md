@@ -27,7 +27,7 @@ heroImages:
     size: "small"
 ---
 
-## Role & Strategy
+## My role
 
 I co-founded Megalearn with a programmer, and we are a team of two. I design the product, the games, and the illustration style. I also build features in Swift and TypeScript by directing AI coding agents.
 

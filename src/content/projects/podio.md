@@ -27,7 +27,7 @@ heroImages:
     size: "large"
 ---
 
-## Role & Strategy
+## My role
 
 I led the **Content First** redesign of the Podio item page. We replaced a navigation-heavy layout with a paper metaphor: the item sat on a white page, comments stayed alongside it, and users could edit in place. I interviewed users and built high-fidelity prototypes to test the move from an overview into the item and back again.
 
@@ -39,7 +39,7 @@ Different industries used different parts of Podio. Advertising agencies relied 
 
 An **item** could be a meeting, contact, project, sales lead, or another kind of record defined by the team. Product data showed that new users were creating fewer of them.
 
-> So how could we make people understand Podio's core values and create more items?
+> How could we help people understand Podio and create more items?
 
 ## Why users were creating fewer items
 
@@ -66,7 +66,7 @@ Our first solution was the Slidy Panel. Clicking a row in the app layout opened 
 
 ## The solution
 
-### Paper-Based Metaphor
+### Paper-based metaphor
 
 We removed the Slidy Panel and designed one overview-to-detail pattern that could work across Podio. A workshop in the shipyard district outside Copenhagen led us to the paper metaphor. The item became the visual focus, with navigation and controls taking a supporting role.
 
@@ -76,11 +76,11 @@ Paper gave an abstract item a familiar shape. The item appeared as a white sheet
 
 ![Podio item as a piece of paper|span:2|col:2](/images/projects/podio/paper-metaphor.png)
 
-### Good Old Breadcrumb
+### Good old breadcrumb
 
-We tidied up navigation from real usage data. We removed app-level navigation where we saw little cross-app hopping, and promoted breadcrumbs as the primary wayfinding pattern: compact, explicit, and text-forward. We used fewer icons and relied on clear labels.
+We tidied up navigation from real usage data. We removed app-level navigation where we saw little cross-app hopping, and made breadcrumbs the main way to navigate, with clear labels and fewer icons.
 
-### No Edit Mode. It's paper. Just write as you write on paper.
+### No edit mode. It's paper. Just write as you write on paper.
 
 We wanted reading and writing to happen in the same place, with as little interface chrome as possible. We removed the separate Edit Mode and let people work directly on the item page, much like a word processor.
 

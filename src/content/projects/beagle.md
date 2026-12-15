@@ -25,7 +25,7 @@ heroImages:
     overlayVideoWidth: "60%" # You can tweak this string (e.g., "50%", "800px")
 ---
 
-## Role & Strategy
+## My role
 
 I was part of the core team that created Beagle. I interviewed agencies in Copenhagen and London to learn which proposal sections they reused and where collaboration slowed down. I turned those patterns into reusable content blocks and prototyped the four main screens: **Overview, Detail, Section Library, and Design Studio.** I also worked on the product name and brand.
 

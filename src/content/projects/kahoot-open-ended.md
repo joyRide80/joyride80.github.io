@@ -30,7 +30,7 @@ heroImages:
     size: "large"
 ---
 
-## My Approach
+## My role
 
 I led the design of the feature, from typing an answer on a phone to revealing results on the host screen. The challenge was to add a slower, more thoughtful question type without losing the pace and character of a Kahoot! game. I tested both interactions through prototypes and user sessions.
 
@@ -38,7 +38,7 @@ I led the design of the feature, from typing an answer on a phone to revealing r
 
 Open-ended answers take longer than multiple choice. Players need time to think, type, and check for mistakes, so the existing rhythm could not simply carry over.
 
-> How might we create a consistent user experience throughout the game?
+> How do you add typing without slowing the game down?
 
 ## Designing text input UI
 

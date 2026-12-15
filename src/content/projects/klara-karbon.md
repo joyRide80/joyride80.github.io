@@ -29,7 +29,7 @@ heroImages:
     size: "small"
 ---
 
-## My Design Role
+## My role
 
 I was the sole designer on a small team. I interviewed sustainability experts and potential customers, then turned the findings into wireframes, prototypes, and the product's design system. After the MVP launched, I revised the workflow using feedback from beta customers. I also designed the Klara name, logo, and colour palette.
 
@@ -38,25 +38,25 @@ I was the sole designer on a small team. I interviewed sustainability experts an
 ![|span:1|col:2|cycle:/images/projects/klara/sketch01.png,/images/projects/klara/sketch02.png,/images/projects/klara/sketch03.png](/images/projects/klara/klara_first_icon.png)
 ![Use pictures of the animals as part of the branding concept|span:1|col:3](/images/projects/klara/klara_blackcloud.png)
 
-## Discover and Research
+## Discovery and research
 
-To create a carbon accounting platform, we needed to gain domain knowledge. I conducted interviews with sustainability experts in Norway and took an online course on sustainability with my team. We also analysed existing carbon accounting solutions on the market.
+None of us were carbon accountants, so I interviewed sustainability experts in Norway and took an online course on sustainability with my team. We also analysed existing carbon accounting solutions on the market.
 
-## Key Findings and Challenges
+## Key findings and challenges
 
-Our research revealed two main issues:
+We found two problems:
 
 - **Calculations were hard to inspect.** Users could see an emissions total but not always how the system reached it.
 - **The tools assumed expert knowledge.** Small businesses needed to understand the calculation well enough to check it without hiring a sustainability specialist.
 
 ## Design process
 
-### Simplifying the Workflow
+### Simplifying the workflow
 
 Users import invoices from their accounting software. OCR and GPT then map each invoice line to an emission factor. The navigation follows the three parts of that job:
 
 - Transaction page: Users can view and edit imported invoices, along with calculated emissions and categories.
-- Emissions page: This page displays emission values by category, providing users with data to inform their decisions on reducing emissions.
+- Emissions page: This page displays emission values by category, so users can see where most of their emissions come from.
 - Overview: A dashboard-style page showing the total emissions for all categories.
 
 ![Transactions page|span:3|col:2](/images/projects/klara/transaction-page.png)
@@ -65,13 +65,13 @@ Users import invoices from their accounting software. OCR and GPT then map each 
 
 ![Overview page|span:2|col:3](/images/projects/klara/overview-page.png)
 
-### User Testing and Iteration
+### User testing and iteration
 
 We tested a high-fidelity prototype without giving participants a tutorial. When first-time users missed important steps, we added guidance at those points in the workflow.
 
 ### Prioritising accuracy and transparency
 
-In addition to transparency, accuracy was a top priority. Unlike other products that use the less precise "spend-based" method, we employed an "activity-based" approach, calculating emission values based on the unit of activity rather than the amount spent.
+Many tools estimate emissions from the amount spent. We calculated them from the activity itself, such as litres of fuel, which is more precise.
 
 The interface shows the inputs behind each calculation and lets users edit them. The two screens below show how the Transaction Detail page changed after the MVP:
 
@@ -79,7 +79,7 @@ The interface shows the inputs behind each calculation and lets users edit them.
 
 <strong>Before MVP</strong> Our initial design assumed expert users who would understand the calculation and emission factors. The interface focused on displaying results and emission factors from trusted sources.
 
-<strong>After MVP</strong> We redesigned the UI for regular users with limited knowledge of carbon emissions. The new design helps users understand the calculation process and is less focused on the source of emission factors.
+<strong>After MVP</strong> We redesigned the UI for regular users with limited knowledge of carbon emissions. The new design walks through the calculation and gives less space to emission factor sources.
 
 ## Launch and outcome
 

@@ -3,9 +3,6 @@ title: "Digital Science Teacher"
 headline: "Digital Science Teacher"
 subtitle: "Short science lessons built as a conversation"
 year: "2016"
-url: "App Store"
-urlHref: "https://apps.apple.com/us/app/bloom-by-megalearn/id1136202811"
-urlLabel: "App Store"
 tags:
   - "Visual design"
   - "Animation"
@@ -30,14 +27,14 @@ heroImages:
     size: "large"
 ---
 
-## Role & Strategy
+## My role
 
 As **co-founder and product designer**, I took the idea from concept to a working Swift prototype. I designed the touch interactions and created custom animations in After Effects. Testing the card-based version exposed a problem: most of the screen belonged to the teacher. The chat version gave students more space to respond and tell the teacher when they were lost.
 
 ![|span:1|col:1](/images/projects/digital-science-teacher/skydrive.png)
 ![The hand-drawn sketch explores how to visualise the formation of planet earth|span:3|col:2](/images/projects/digital-science-teacher/sketch.jpg)
 
-## Start with why
+## Asking for an answer at every step
 
 Most educational apps we looked at asked students to read or watch. We wanted to see whether a phone lesson could ask for a response at each step instead.
 
