@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<title>Firetaktsmotoren</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Interaktiv animasjon av en firetaktsmotor. Spill av, endre farten eller dra i kurven.">
+<meta property="og:title" content="Firetaktsmotoren">
+<meta property="og:description" content="Interaktiv animasjon av en firetaktsmotor. Spill av, endre farten eller dra i kurven.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://joyobject.org/demo/firetaktsmotoren/">
+<meta property="og:image" content="https://joyobject.org/demo/firetaktsmotoren/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<meta name="claude:search" content="Interactive cutaway of a four-stroke petrol engine, in Norwegian and English. Play, pause, change speed or drag along the cylinder pressure curve to move the piston, valves, camshafts and crankshaft. Click a part name to read what it does. Yellow illustrated engine beside simple controls; a teaching animation or engine simulator.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17181a);--ink:light-dark(#17181a,#f3f2ee);--soft:light-dark(#5b5e63,#b3b5b8);--line:light-dark(#d4d5d7,#43464a);--yel:light-dark(#f7c325,#e0aa10);--red:light-dark(#c8102e,#ff6b78);
+--s0:#4da3e8;--s1:#2456c4;--s2:#f0602a;--s3:#8d8781}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr);min-height:100vh}
+.eng{background:var(--yel);display:grid;place-items:center;padding:12px 8px}
+.eng svg{display:block;width:100%;max-height:min(94vh,860px)}
+.side{padding:20px max(16px,4vw) 28px;display:flex;flex-direction:column;gap:18px;justify-content:center;max-width:680px}
+header{display:flex;justify-content:space-between;align-items:start;gap:12px}
+h1{font-size:clamp(32px,4.2vw,46px);line-height:1.05;margin:0;font-weight:700}
+h2{font-size:24px;line-height:1.2;margin:0 0 4px;font-weight:600}
+p{margin:0}
+button{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;color:inherit;background:none;border:1.5px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:104px}
+.info{display:grid}.info article{grid-area:1/1;visibility:hidden}.info article.on{visibility:visible}
+.strokes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.strokes button{border:0;border-top:6px solid var(--c);border-radius:0;padding:0 2px;font-size:clamp(13px,3.4vw,16px);font-weight:500;color:var(--soft)}
+.strokes button.on{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.chart{position:relative;height:112px;border-bottom:1.5px solid var(--ink)}
+.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.chart input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.chart:has(input:focus-visible){outline:3px solid var(--red);outline-offset:3px}
+#head{position:absolute;top:0;bottom:0;width:0;border-left:2px solid var(--ink);pointer-events:none}
+#head::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--red);border:2px solid var(--bg);left:-9px;top:var(--y,50%);margin-top:-8px}
+.cap{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft);margin-bottom:6px}
+.ctl{display:flex;flex-wrap:wrap;gap:14px 18px;align-items:center}
+.ctl label{flex:1 1 200px;display:grid;grid-template-columns:auto auto;justify-content:space-between;font-weight:600}
+.ctl output{font-weight:500;font-variant-numeric:tabular-nums}
+#speed{grid-column:1/-1;width:100%;height:32px;margin:0;accent-color:var(--red)}
+dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;font-size:14px}
+dt{color:var(--soft)}dd{margin:0;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.note{font-size:14px;color:var(--soft)}
+/* engine drawing */
+.eng text{font:600 23px Barlow,"Helvetica Neue",Arial,sans-serif;fill:#17181a}
+.lead{stroke:#17181a;stroke-width:1.6;fill:none}
+.hot{cursor:pointer;outline:none}.hot rect{fill:transparent}
+.hot:hover text,.hot[aria-pressed=true] text{text-decoration:underline;text-underline-offset:5px}
+.hot:focus-visible rect{stroke:#17181a;stroke-width:3}
+.o{stroke:#17181a;stroke-width:2.2;stroke-linejoin:round}
+.part.sel .o{stroke:#c8102e;stroke-width:5}
+@media(min-width:560px){main{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}}
+@media(min-width:560px) and (max-width:860px){header{flex-wrap:wrap-reverse}#lang{margin-left:auto}h1{font-size:32px}.side{padding:14px 16px;gap:14px}.strokes button{font-size:13px;padding:0}.eng text{font-size:24px}}
+@media(min-width:1000px){.side{padding-inline:clamp(32px,5vw,80px);gap:24px}p{font-size:17px}.note,.cap{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<section class="eng">
+<svg viewBox="0 -38 560 784" role="group" aria-label="Firetaktsmotor i snitt" data-a="svg">
+<defs>
+<linearGradient id="met"><stop offset="0" stop-color="#8f969d"/><stop offset=".28" stop-color="#eef1f3"/><stop offset=".62" stop-color="#c3c9ce"/><stop offset="1" stop-color="#7d848b"/></linearGradient>
+<linearGradient id="cast" x2="1" y2="1"><stop offset="0" stop-color="#aab0b6"/><stop offset="1" stop-color="#7b8289"/></linearGradient>
+<radialGradient id="fl"><stop offset="0" stop-color="#fffbe0"/><stop offset=".45" stop-color="#ffd23c"/><stop offset="1" stop-color="#f0602a"/></radialGradient>
+<clipPath id="cyl"><rect id="cylr" x="186" y="250" width="188" height="100"/></clipPath>
+</defs>
+
+<!-- crankcase and cylinder block -->
+<path class="o" fill="url(#cast)" d="M146 250H414V486C414 506 436 512 436 540V700Q436 730 406 730H154Q124 730 124 700V540C124 512 146 506 146 486Z"/>
+<path class="o" fill="#4b5056" d="M185 250H375V500C375 512 412 520 412 548V690Q412 708 394 708H166Q148 708 148 690V548C148 520 185 512 185 500Z"/>
+<path fill="#a8741a" d="M149 682H411V690Q411 707 394 707H166Q149 707 149 690Z"/>
+<g fill="#7cc4d8" stroke="#17181a" stroke-width="1.5"><rect x="157" y="266" width="17" height="180" rx="6"/><rect x="386" y="266" width="17" height="180" rx="6"/></g>
+
+<!-- head cover, head, ports -->
+<path class="o" fill="#e9ebec" d="M176 130V34Q176 4 206 4H354Q384 4 384 34V130Z"/>
+<path class="o" fill="url(#cast)" d="M146 130H414V250H146Z"/>
+<path class="o" fill="#f4f6f7" d="M211 250 219 226C219 206 204 200 186 200H58V154H190C232 154 251 180 251 226L259 250Z"/>
+<path class="o" fill="#f4f6f7" d="M349 250 341 226C341 206 356 200 374 200H502V154H370C328 154 309 180 309 226L301 250Z"/>
+<path id="fi" d="M62 177H188C222 177 235 196 235 246" fill="none" stroke="#2f8ad6" stroke-width="13" stroke-dasharray="15 13"/>
+<path id="fe" d="M325 246C325 196 338 177 372 177H500" fill="none" stroke="#77706a" stroke-width="13" stroke-dasharray="15 13"/>
+
+<!-- gas -->
+<rect id="gas" x="186" y="250" width="188" height="100" fill="#8d8781"/>
+<g clip-path="url(#cyl)"><circle id="flame" cx="280" cy="256" r="0" fill="url(#fl)" opacity="0"/><g id="dots" fill="#fff"></g></g>
+
+<!-- spark plug -->
+<path d="M280 4V98" stroke="#17181a" stroke-width="6" fill="none"/>
+<g class="part" id="p-plug"><path class="o" fill="#fff" d="M274 96h12l3 62h-18Z"/><path class="o" fill="#aab0b6" d="M267 158h26v16h-26ZM272 174h16v72h-16Z"/><path d="M280 246v6M288 246v12h-9" stroke="#17181a" stroke-width="2.5" fill="none"/></g>
+<path id="spark" d="M280 244l5 9 10-1-7 8 4 10-10-5-9 6 2-11-8-7 10-1Z" fill="#fff" stroke="#f7c325" stroke-width="2" opacity="0"/>
+
+<!-- valves -->
+<g class="part" id="p-in"><path class="o" id="si" fill="none" vector-effect="non-scaling-stroke" stroke-width="3"/><g id="vi"></g></g>
+<g class="part" id="p-ex"><path class="o" id="se" fill="none" vector-effect="non-scaling-stroke"/><g id="ve"></g></g>
+<g class="part" id="p-cam"><g id="ci"></g><g id="ce"></g></g>
+
+<!-- crank, piston, rod -->
+<g class="part" id="p-crank"><g id="crank"><path class="o" fill="url(#met)" d="M-25-72A25 25 0 0 1 25-72L34-8 76 20A79 79 0 0 1-76 20L-34-8Z"/><circle class="o" r="24" fill="#dfe3e6"/><circle r="4" fill="#17181a"/></g></g>
+<g class="part" id="p-piston"><g id="piston"><path class="o" fill="url(#met)" d="M187-46H373V-8L368 30H326L314 8H246L234 30H192L187-8Z"/><path d="M187-37H373M187-28H373M187-19H373" stroke="#17181a" stroke-width="3.2"/></g></g>
+<g class="part" id="p-rod"><g id="rod"><path class="o" fill="#dfe3e6" d="M-17 0A17 17 0 0 1 17 0L14 22 19 172A29 29 0 1 1-19 172L-14 22Z"/><path d="M-5 30H5L8 160H-8Z" fill="#aab0b6"/><circle class="o" r="9" fill="#8f969d"/><circle class="o" cy="200" r="18" fill="#8f969d"/></g></g>
+
+<!-- labels -->
+<g id="labels"></g>
+</svg>
+</section>
+
+<section class="side">
+<header><h1 data-t="h1">Firetaktsmotoren</h1><button id="lang" lang="en">English</button></header>
+
+<div class="info" id="info">
+<article><h2 data-t="n0">Innsug</h2><p data-t="t0">Stempelet går ned mens innsugsventilen er åpen. Undertrykket i sylinderen trekker inn en blanding av luft og bensin.</p></article>
+<article><h2 data-t="n1">Kompresjon</h2><p data-t="t1">Stempelet går opp. Når innsugsventilen har stengt, presses blandingen sammen, og trykk og temperatur stiger. Tennpluggen gir gnist rett før øvre dødpunkt.</p></article>
+<article><h2 data-t="n2">Ekspansjon</h2><p data-t="t2">Blandingen brenner, og trykket driver stempelet ned. Dette er den eneste takten som gir kraft til veivakselen.</p></article>
+<article><h2 data-t="n3">Utblåsing</h2><p data-t="t3">Stempelet går opp mens eksosventilen er åpen. Avgassene presses ut i eksossystemet, og så starter en ny runde.</p></article>
+<article data-p="in"><h2 data-t="pin">Innsugsventil</h2><p data-t="din">Slipper luft og bensin inn i sylinderen. Den åpner litt før stempelet er på topp og stenger først etter at stempelet har snudd nederst, slik at sylinderen fylles bedre.</p></article>
+<article data-p="ex"><h2 data-t="pex">Eksosventil</h2><p data-t="dex">Slipper avgassene ut. Den åpner før ekspansjonstakten er helt ferdig, så trykket faller før stempelet skal opp igjen.</p></article>
+<article data-p="plug"><h2 data-t="pplug">Tennplugg</h2><p data-t="dplug">Tenner blandingen med en gnist. Det skjer litt før øvre dødpunkt, fordi blandingen trenger tid på å brenne.</p></article>
+<article data-p="piston"><h2 data-t="ppiston">Stempel</h2><p data-t="dpiston">Beveger seg opp og ned i sylinderen. Stempelringene tetter mot sylinderveggen, så trykket holdes over stempelet.</p></article>
+<article data-p="rod"><h2 data-t="prod">Veivstang</h2><p data-t="drod">Også kalt råde. Den forbinder stempelet med veivakselen og gjør bevegelsen opp og ned om til rotasjon.</p></article>
+<article data-p="crank"><h2 data-t="pcrank">Veivaksel</h2><p data-t="dcrank">Roterer to hele runder, 720 grader, for hver gang motoren går gjennom de fire taktene. Motvektene demper vibrasjoner.</p></article>
+<article data-p="cam"><h2 data-t="pcam">Kamaksler</h2><p data-t="dcam">Åpner ventilene. De går med halv fart av veivakselen, så hver ventil åpner én gang per to runder på veivakselen.</p></article>
+</div>
+
+<div>
+<div class="cap"><span data-t="cap">Trykk i sylinderen (skjematisk)</span><span data-t="drag">Dra i kurven</span></div>
+<div class="chart"><svg viewBox="0 0 720 100" preserveAspectRatio="none" aria-hidden="true"><g id="area"></g><path id="curve" fill="none" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg><div id="head"></div><input id="scrub" type="range" min="0" max="719" step="1" value="0" aria-label="Veivvinkel" data-a="scrub"></div>
+<div class="strokes" id="strokes"></div>
+</div>
+
+<div class="ctl"><button id="play"></button><label for="speed"><span data-t="speed">Hastighet</span><output id="rpm" for="speed"></output><input id="speed" type="range" min="4" max="120" value="18"></label></div>
+
+<dl><div><dt data-t="pin">Innsugsventil</dt><dd id="ri"></dd></div><div><dt data-t="pex">Eksosventil</dt><dd id="re"></dd></div><div><dt data-t="ang">Veivvinkel</dt><dd id="ra"></dd></div></dl>
+<p class="note" data-t="note">Vist i sakte film. En bensinmotor går ofte på rundt 800 o/min på tomgang. Trykk på navnet til en del for å lese mer.</p>
+<p class="note">Joy Leelawat · <a href="https://joyobject.org/" style="color:inherit">joyobject.org</a></p>
+</section>
+</main>
+<script src="gsap.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), R=Math.PI/180, {sin,cos,sqrt,asin,max,min,abs}=Math;
+
+/* ---------- Text. Norwegian lives in the HTML, add a language by adding an object here. ---------- */
+const T={no:{lrod:'Veivstang',play:'Spill av',pause:'Pause',open:'Åpen',shut:'Lukket',unit:'o/min',svg:'Firetaktsmotor i snitt',scrub:'Veivvinkel'},
+en:{lrod:'Con rod',play:'Play',pause:'Pause',open:'Open',shut:'Closed',unit:'rpm',svg:'Cutaway of a four-stroke engine',scrub:'Crank angle',
+h1:'The four-stroke engine',n0:'Intake',n1:'Compression',n2:'Power',n3:'Exhaust',
+t0:'The piston moves down while the intake valve is open. The low pressure in the cylinder draws in a mixture of air and petrol.',
+t1:'The piston moves up. Once the intake valve has closed, the mixture is squeezed, and its pressure and temperature rise. The spark plug fires just before top dead centre.',
+t2:'The mixture burns and the pressure drives the piston down. This is the only stroke that delivers power to the crankshaft.',
+t3:'The piston moves up while the exhaust valve is open. The burnt gases are pushed out into the exhaust system, and a new cycle begins.',
+pin:'Intake valve',pex:'Exhaust valve',pplug:'Spark plug',ppiston:'Piston',prod:'Connecting rod',pcrank:'Crankshaft',pcam:'Camshafts',
+din:'Lets air and petrol into the cylinder. It opens slightly before the piston reaches the top and closes only after the piston has turned at the bottom, so the cylinder fills better.',
+dex:'Lets the burnt gases out. It opens before the power stroke is completely finished, so the pressure drops before the piston has to rise again.',
+dplug:'Ignites the mixture with a spark. This happens slightly before top dead centre, because the mixture needs time to burn.',
+dpiston:'Moves up and down in the cylinder. The piston rings seal against the cylinder wall and keep the pressure above the piston.',
+drod:'Connects the piston to the crankshaft and turns the up-and-down movement into rotation.',
+dcrank:'Turns two full revolutions, 720 degrees, each time the engine goes through the four strokes. The counterweights reduce vibration.',
+dcam:'Open the valves. They turn at half the speed of the crankshaft, so each valve opens once for every two crankshaft revolutions.',
+cap:'Cylinder pressure (schematic)',drag:'Drag the curve',speed:'Speed',ang:'Crank angle',
+note:'Shown in slow motion. A petrol engine often idles at around 800 rpm. Select the name of a part to read more.'}};
+document.querySelectorAll('[data-t]').forEach(e=>T.no[e.dataset.t]=e.textContent);
+let L='no', part=null, stroke=-1;
+const edge={piston:462,rod:110}; // where each label ends and its line begins
+
+/* ---------- Engine geometry, in drawing units ---------- */
+const CX=280, CY=590, CR=70, ROD=200, TOP=250, SPARK=345;
+const pinY=a=>CY-(CR*cos(a*R)+sqrt(ROD**2-(CR*sin(a*R))**2));
+const gasH=a=>pinY(a)-46-TOP;
+/* Cam: a base circle and a nose circle. Lift follows exactly from the shape. */
+const CAM={base:24,nose:6,d:34}, CAMY=52, PEAK={i:105,e:615};
+const lift=(a,peak)=>max(0,CAM.nose+CAM.d*cos((a-peak)/2*R)-CAM.base);
+const LMAX=CAM.nose+CAM.d-CAM.base;
+
+/* Schematic pressure: compression, burn, expansion, then blowdown */
+const smooth=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+const IVC=221, EVO=499;
+function pressure(a){
+  if(a<IVC) return a<180?.9:.9+.1*smooth(180,IVC,a);
+  const p=(gasH(IVC)/gasH(a))**1.3*(1+2.4*smooth(SPARK+4,388,a));
+  return a<EVO?p:p+(1.1-p)*smooth(EVO,565,a);
+}
+
+/* ---------- Build repeated shapes ---------- */
+const valve='<path class="o" fill="url(#met)" d="M-3.5 86V230C-3.5 240-13 244-24 246V250H24V246C13 244 3.5 240 3.5 230V86Z"/><path class="o" fill="#dfe3e6" d="M-15 76H15V87H-15Z"/>';
+$('vi').innerHTML=$('ve').innerHTML=valve;
+const t=Math.acos((CAM.base-CAM.nose)/CAM.d), s=sin(t), c=cos(t), b=CAM.base, n=CAM.nose, d=CAM.d;
+const cam=`<path class="o" fill="url(#met)" d="M${b*s} ${b*c}A${b} ${b} 0 1 0 ${-b*s} ${b*c}L${-n*s} ${d+n*c}A${n} ${n} 0 0 0 ${n*s} ${d+n*c}Z"/><circle class="o" r="9" fill="#8f969d"/>`;
+$('ci').innerHTML=$('ce').innerHTML=cam;
+const coil='M-9 0'+[...Array(6)].map((_,i)=>`L${i%2?-12:12} ${-(i+1)/6}`).join('');
+$('si').setAttribute('d',coil);$('se').setAttribute('d',coil);
+
+const rnd=i=>{const x=sin(i*127.1+11.7)*43758.5;return x-Math.floor(x)};
+const dots=[...Array(38)].map((_,i)=>{const e=document.createElementNS('http://www.w3.org/2000/svg','circle');e.setAttribute('r',3.4);$('dots').append(e);return{e,x:rnd(i),y:rnd(i+90),w:rnd(i+200)*6.28,k:2+Math.floor(rnd(i+300)*5)}});
+
+const LAB=[['cam',8,38,'start','l-cam'],['in',8,108,'start','l-in'],['plug',280,-14,'middle','M280-6V108'],['ex',552,108,'end','l-ex'],['piston',552,356,'end','l-piston'],['rod',8,560,'start','l-rod'],['crank',552,620,'end','l-crank']];
+$('labels').innerHTML=LAB.map(([k,x,y,a,l])=>`<path class="lead" ${l[0]=='M'?`d="${l}"`:`id="${l}"`}/><g class="hot" role="button" tabindex="0" aria-pressed="false" data-p="${k}"><rect y="${y-36}" height="56"/><text x="${x}" y="${y}" text-anchor="${a}" data-t="${k=='rod'?'lrod':'p'+k}"></text></g>`).join('');
+$('strokes').innerHTML=[0,1,2,3].map(i=>`<button data-s="${i}" data-t="n${i}" style="--c:var(--s${i})"></button>`).join('');
+
+const PM=max(...[...Array(720)].map((_,a)=>pressure(a)))*1.04, py=a=>94-pressure(a)/PM*88;
+const pts=(f,to)=>{let o='';for(let a=f;a<=to;a+=2)o+=`${o?'L':'M'}${a} ${py(a).toFixed(2)}`;return o};
+$('curve').setAttribute('d',pts(0,720));
+$('area').innerHTML=[0,1,2,3].map(i=>`<path d="${pts(i*180,i*180+180)}V100H${i*180}Z" style="fill:var(--s${i})" opacity=".55"/>`).join('');
+
+/* ---------- GSAP: one master timeline, 1 second per stroke ---------- */
+const st={a:0}, at=a=>a/180;
+const tl=gsap.timeline({repeat:-1,paused:true,onUpdate:draw});
+tl.fromTo(st,{a:0},{a:720,duration:4,ease:'none'},0)
+  .fromTo('#gas',{fill:'#8d8781'},{fill:'#4da3e8',duration:.5,ease:'none'},0)
+  .to('#gas',{fill:'#2456c4',duration:.75,ease:'power1.in'},at(200))
+  .to('#gas',{fill:'#f0602a',duration:.2,ease:'none'},at(352))
+  .to('#gas',{fill:'#8d8781',duration:.75,ease:'power1.in'},at(420))
+  .fromTo('#spark',{opacity:0,scale:.3,transformOrigin:'50% 50%'},{opacity:1,scale:1.5,duration:.04},at(SPARK))
+  .to('#spark',{opacity:0,scale:.6,duration:.08},at(SPARK+9))
+  .fromTo('#flame',{attr:{r:0},opacity:0},{attr:{r:150},duration:.3,ease:'power1.out'},at(SPARK+5))
+  .to('#flame',{opacity:1,duration:.05},at(SPARK+5))
+  .to('#flame',{opacity:0,duration:.5},at(400));
+
+const set=(id,v)=>$(id).setAttribute('transform',v), txt=(e,v)=>{if(e.textContent!==v)e.textContent=v};
+function draw(){
+  const a=st.a%720, y=pinY(a), h=gasH(a), tilt=-asin(CR*sin(a*R)/ROD)/R, li=lift(a,PEAK.i), le=lift(a,PEAK.e)||lift(a+720,PEAK.e);
+  set('piston',`translate(0 ${y})`);
+  set('rod',`translate(${CX} ${y}) rotate(${tilt})`);
+  set('crank',`translate(${CX} ${CY}) rotate(${a})`);
+  for(const [v,sp,cm,x,l,pk] of [['vi','si','ci',235,li,PEAK.i],['ve','se','ce',325,le,PEAK.e]]){
+    set(v,`translate(${x} ${l})`); set(sp,`translate(${x} 130) scale(1 ${43-l})`); set(cm,`translate(${x} ${CAMY}) rotate(${(a-pk)/2})`);
+  }
+  for(const r of ['gas','cylr']) $(r).setAttribute('height',h);
+  for(const [f,l] of [['fi',li],['fe',le]]){$(f).style.opacity=min(1,l/LMAX*1.6);$(f).setAttribute('stroke-dashoffset',-a*.62)}
+  const fill=a<EVO?.1+.9*smooth(0,200,a):.1+.9*(1-smooth(EVO,710,a)), N=fill*dots.length;
+  dots.forEach((p,i)=>{const w=p.k*a/180*Math.PI+p.w;
+    p.e.setAttribute('cx',194+172*min(1,max(0,p.x+.05*sin(w)))); p.e.setAttribute('cy',TOP+4+(h-8)*min(1,max(0,p.y+.06*cos(w)))); p.e.setAttribute('opacity',.85*min(1,max(0,N-i)))});
+  $('l-piston').setAttribute('d',`M${edge.piston} 350H420L350 ${y-8}`);
+  $('l-rod').setAttribute('d',`M${edge.rod} 554H134L${CX+CR*sin(a*R)*.5-8} ${y+96}`);
+  const sNow=min(3,Math.floor(a/180));
+  if(sNow!==stroke){stroke=sNow;showInfo();document.querySelectorAll('#strokes button').forEach((e,i)=>e.classList.toggle('on',i===sNow))}
+  $('head').style.left=a/7.2+'%';$('head').style.setProperty('--y',py(a)+'%');
+  $('scrub').value=a;$('scrub').setAttribute('aria-valuetext',`${Math.round(a)}°, ${T[L]['n'+sNow]}`);
+  txt($('ri'),T[L][li>.4?'open':'shut']);txt($('re'),T[L][le>.4?'open':'shut']);txt($('ra'),Math.floor(a+.01)+'°');
+}
+function showInfo(){[...$('info').children].forEach((e,i)=>e.classList.toggle('on',part?e.dataset.p===part:i===stroke))}
+
+/* ---------- Controls ---------- */
+let on=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rate=()=>$('speed').value/30;            // timeline at scale 1 is 30 rpm
+function play(v){on=v;on?tl.play():tl.pause();txt($('play'),T[L][on?'pause':'play'])}
+function rpm(){txt($('rpm'),$('speed').value+' '+T[L].unit)}
+function seek(a){tl.time(at(a));draw()}
+function pick(k){part=part===k?null:k;showInfo();
+  document.querySelectorAll('.hot').forEach(e=>e.setAttribute('aria-pressed',e.dataset.p===part));
+  document.querySelectorAll('.part').forEach(e=>e.classList.toggle('sel',e.id==='p-'+part))}
+function language(l){L=l;document.documentElement.lang=l;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=T[l][e.dataset.t]);
+  document.querySelector('.eng svg').setAttribute('aria-label',T[l].svg);$('scrub').setAttribute('aria-label',T[l].scrub);
+  $('lang').textContent=l=='no'?'English':'Norsk';$('lang').lang=l=='no'?'en':'no';
+  document.querySelectorAll('.hot').forEach(g=>{const b=g.querySelector('text').getBBox(),r=g.querySelector('rect');r.setAttribute('x',b.x-6);r.setAttribute('width',b.width+12);
+    edge[g.dataset.p]=g.querySelector('text').getAttribute('text-anchor')=='end'?b.x-8:b.x+b.width+8});
+  for(const [k,y,x] of [['cam',32,210],['in',102,228],['ex',102,332],['crank',614,304]]) $('l-'+k).setAttribute('d',`M${edge[k]} ${y}H${x}`);
+  play(on);rpm();draw()}
+
+$('play').onclick=()=>play(!on);
+$('lang').onclick=()=>language(L=='no'?'en':'no');
+$('speed').oninput=()=>{gsap.to(tl,{timeScale:rate(),duration:.3,overwrite:true});rpm()};
+$('scrub').oninput=e=>{const a=+e.target.value;play(false);seek(a)};
+$('strokes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(part)pick(part);seek(b.dataset.s*180+(on?0:70))};
+$('labels').onclick=e=>{const g=e.target.closest('.hot');if(g)pick(g.dataset.p)};
+$('labels').onkeydown=e=>{const g=e.target.closest('.hot');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(g.dataset.p)}};
+
+tl.timeScale(rate());seek(60);language('no');
+document.fonts?.ready.then(()=>language(L));
+}
+</script>
+</body>
+</html>
