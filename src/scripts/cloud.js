@@ -5,6 +5,7 @@
 
 import gsap from "gsap";
 import { compareProjectsChronological } from "../lib/projectYear.ts";
+import { PROJECT_KINDS } from "../lib/projectKind.ts";
 import { isVideoAssetPath } from "../lib/media.ts";
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -527,7 +528,26 @@ document.addEventListener("DOMContentLoaded", () => {
     disconnectStripVideoObservers(timelineTrack);
     timelineTrack.innerHTML = "";
 
-    const sorted = [...projects].sort(compareProjectsChronological);
+    const chronological = [...projects].sort(compareProjectsChronological);
+    const sorted = PROJECT_KINDS.flatMap(({ id }) =>
+      chronological.filter((project) => project.kind === id),
+    );
+    const groupItems = {};
+    PROJECT_KINDS.forEach(({ id, label }) => {
+      if (!sorted.some((project) => project.kind === id)) return;
+      const group = document.createElement("section");
+      group.className = "timeline__group";
+      group.setAttribute("aria-labelledby", `timeline-label-${id}`);
+      const heading = document.createElement("h2");
+      heading.className = "timeline__label";
+      heading.id = `timeline-label-${id}`;
+      heading.textContent = label;
+      const items = document.createElement("div");
+      items.className = "timeline__items";
+      group.append(heading, items);
+      timelineTrack.appendChild(group);
+      groupItems[id] = items;
+    });
     const isGrid = isTimelineGridMode();
     const isMobile = window.innerWidth < 768;
     const isXxl = window.innerWidth >= 1400;
@@ -567,14 +587,15 @@ document.addEventListener("DOMContentLoaded", () => {
       appendCoverMedia(el, coverSrc, project.title, {
         autoplayVideo: true,
         deferStripVideoUntilVisible: true,
-        imgLoading: eager ? "eager" : "lazy",
+        // The desktop intro glides past every tile, so none can wait for scroll.
+        imgLoading: eager || !isGrid ? "eager" : "lazy",
         imgFetchPriority: eager ? "high" : "low",
       });
       bindTimelineCoverMediaResize(el);
 
       el.addEventListener("mouseenter", () => handleTimelineHover(project, el));
       el.addEventListener("mouseleave", handleTimelineLeave);
-      timelineTrack.appendChild(el);
+      groupItems[project.kind].appendChild(el);
     });
   }
 
@@ -764,6 +785,45 @@ document.addEventListener("DOMContentLoaded", () => {
     timelineRendered = true;
   }
 
+  const INTRO_SEEN_KEY = "timelineIntroSeen";
+  let timelineScrollTween = null;
+
+  function stopTimelineScroll() {
+    timelineScrollTween?.kill();
+    timelineScrollTween = null;
+  }
+
+  /** First visit in a session: travel from the oldest project to the newest. */
+  function playTimelineIntro() {
+    if (isTimelineGridMode() || motionPreference.matches) return false;
+    try {
+      if (sessionStorage.getItem(INTRO_SEEN_KEY)) return false;
+      sessionStorage.setItem(INTRO_SEEN_KEY, "1");
+    } catch {
+      // Storage can be blocked; the intro then plays on every visit.
+    }
+    const max = timelineView.scrollWidth - timelineView.clientWidth;
+    if (max <= 0) return false;
+    timelineView.scrollLeft = 0;
+    timelineScrollTween = gsap.to(timelineView, {
+      scrollLeft: max,
+      duration: 2.2,
+      delay: 0.5,
+      ease: "power3.inOut",
+    });
+    return true;
+  }
+
+  if (timelineView) {
+    // The visitor's own input always wins over a running glide.
+    ["wheel", "touchstart", "pointerdown"].forEach((type) =>
+      timelineView.addEventListener(type, stopTimelineScroll, {
+        passive: true,
+      }),
+    );
+    window.addEventListener("keydown", stopTimelineScroll);
+  }
+
   function scrollTimelineToEnd() {
     if (!timelineView) return;
     const apply = () => {
@@ -813,7 +873,7 @@ document.addEventListener("DOMContentLoaded", () => {
           { opacity: 1, duration: 0.3, ease: "power2.out" },
         );
       }
-      if (shouldEnsureTimeline) scrollTimelineToEnd();
+      if (shouldEnsureTimeline && !playTimelineIntro()) scrollTimelineToEnd();
     }
   }
 
@@ -856,6 +916,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const tileBucket = timelineTileBucketPx();
         if (tileBucket !== lastTimelineTileBucket) {
           lastTimelineTileBucket = tileBucket;
+          stopTimelineScroll();
           renderTimeline();
           if (activeView === "timeline") scrollTimelineToEnd();
         }

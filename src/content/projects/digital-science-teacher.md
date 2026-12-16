@@ -2,6 +2,7 @@
 title: "Digital Science Teacher"
 headline: "Digital Science Teacher"
 subtitle: "Short science lessons built as a conversation"
+kind: "experiment"
 year: "2016"
 tags:
   - "Visual design"

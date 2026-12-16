@@ -13,6 +13,8 @@ const projectsCollection = defineCollection({
     urlLabel: z.string().optional(),
     tags: z.array(z.string()),
     category: z.string(),
+    /** Which home page group the project belongs to (labels in `lib/projectKind.ts`). */
+    kind: z.enum(["product", "experiment"]).default("product"),
     introduction: z.string().optional(),
     order: z.number(),
     /** Legacy single image; used when `thumbnailImages` is omitted (OG, project header, fallback strip). */

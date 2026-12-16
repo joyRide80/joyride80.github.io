@@ -1,3 +1,5 @@
+import { PROJECT_KINDS, type ProjectKind } from "./projectKind.ts";
+
 /**
  * Sort projects by calendar time using the `year` frontmatter string.
  * Supports single years ("2020") and ranges ("2023-2024", "2014-2015").
@@ -23,10 +25,14 @@ export function compareProjectsChronological<
   return ta.localeCompare(tb);
 }
 
-/** Astro `getCollection('projects')` entries */
+/** Home page order: group by kind, then chronological. Astro `getCollection('projects')` entries */
 export function compareProjectCollectionEntries(
-  a: { data: { year: string; order: number; title: string } },
-  b: { data: { year: string; order: number; title: string } },
+  a: { data: { kind: ProjectKind; year: string; order: number; title: string } },
+  b: { data: { kind: ProjectKind; year: string; order: number; title: string } },
 ): number {
+  const kindRank = (kind: ProjectKind) =>
+    PROJECT_KINDS.findIndex((k) => k.id === kind);
+  const byKind = kindRank(a.data.kind) - kindRank(b.data.kind);
+  if (byKind !== 0) return byKind;
   return compareProjectsChronological(a.data, b.data);
 }

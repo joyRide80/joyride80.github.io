@@ -941,8 +941,33 @@ ol {
 .timeline__track {
   display: flex;
   align-items: flex-start;
+  gap: 64px;
+  /* The label sits above the tiles, so the tiles still start at 50vh. */
+  padding: calc(50vh - 36px) 64px 0;
+}
+
+.timeline__group {
+  flex-shrink: 0;
+}
+
+/* Sticky, so the label stays in view while its group scrolls sideways. */
+.timeline__label {
+  position: sticky;
+  left: var(--page-padding);
+  width: max-content;
+  height: 36px;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 22px;
+  color: var(--gray-900);
+}
+
+.timeline__items {
+  display: flex;
+  align-items: flex-start;
   gap: 16px;
-  padding: 50vh 64px 0;
 }
 
 /* timeline item padding: keep in sync with TIMELINE_ITEM_PADDING in cloud.js */
@@ -1036,9 +1061,19 @@ img[data-cycle] {
 
   .timeline__track {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 48px;
+    padding: 0;
+  }
+
+  .timeline__label {
+    position: static;
+  }
+
+  .timeline__items {
+    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px;
-    padding: 0;
   }
 
   .timeline__item {
@@ -1832,7 +1867,7 @@ video.project__collage-overlay-video {
     padding: 108px var(--page-padding) 112px;
   }
 
-  .timeline__track {
+  .timeline__items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
@@ -1952,7 +1987,7 @@ video.project__collage-overlay-video {
     padding: 96px var(--page-padding) 104px;
   }
 
-  .timeline__track {
+  .timeline__items {
     /* Keep thumbnails compact on narrow phones so their source images are not
        enlarged to the full viewport width. */
     grid-template-columns: repeat(2, minmax(0, 1fr));

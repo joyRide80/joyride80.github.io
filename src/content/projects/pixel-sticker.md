@@ -2,6 +2,7 @@
 title: "Pixel Sticker"
 headline: "Pixel Sticker"
 subtitle: "An internal tool that turns AI images into real pixel art"
+kind: "experiment"
 year: "2026"
 tags:
   - "Product design"

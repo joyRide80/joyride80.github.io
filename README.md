@@ -17,6 +17,10 @@ Portfolio site built with [Astro](https://astro.build).
 
 Project case studies live in `src/content/projects/*.md` and render on `/projects/[slug]`. Layout uses a **4-column CSS grid** (24px gutters) on desktop.
 
+### Home page group (YAML `kind`)
+
+`kind: "product"` (default) or `kind: "experiment"` decides which group a project sits in on the home page. The visible labels and their order are in `src/lib/projectKind.ts`.
+
 ### Hero collage (YAML `heroImages`)
 
 Rendered above the article body in `src/pages/projects/[slug].astro`. Each item has `src`, optional `caption`, and `size`:

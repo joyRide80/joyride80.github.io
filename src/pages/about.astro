@@ -1,5 +1,9 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+
+const cvHref = encodeURI(
+  `${import.meta.env.BASE_URL}cv/Joy Leelawat CV December 2026.pdf`,
+);
 ---
 
 <BaseLayout
@@ -104,7 +108,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         <!-- Download CV -->
         <div class="about__cv-btn">
           <a
-            href="https://drive.google.com/file/d/1tmbqLlN0Oc-Z0A0DkIxiGfhZAZZqHALI/view?usp=sharing"
+            href={cvHref}
             target="_blank"
             rel="noopener noreferrer"
             class="btn-dark">Download my CV</a
